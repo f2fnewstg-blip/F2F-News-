@@ -11,8 +11,19 @@ function createPrisma() {
 }
 
 function isStaleClient(client: PrismaClient) {
-  // After schema adds (e.g. Adbanner), an old global singleton can miss new delegates.
-  return typeof (client as { adbanner?: { findMany?: unknown } }).adbanner?.findMany !== "function";
+  // After schema adds or a failed `prisma generate`, the HMR singleton can miss delegates.
+  const c = client as {
+    category?: { count?: unknown };
+    newsarticle?: { count?: unknown };
+    websitesettings?: { findUnique?: unknown };
+    adbanner?: { findMany?: unknown };
+  };
+  return (
+    typeof c.category?.count !== "function" ||
+    typeof c.newsarticle?.count !== "function" ||
+    typeof c.websitesettings?.findUnique !== "function" ||
+    typeof c.adbanner?.findMany !== "function"
+  );
 }
 
 function getClient() {

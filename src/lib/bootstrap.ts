@@ -39,6 +39,15 @@ export async function ensureBootstrapContent() {
 
   inflight = (async () => {
     try {
+      // Prisma client may be mid-regenerate during HMR — skip until delegates exist.
+      if (
+        typeof prisma.category?.count !== "function" ||
+        typeof prisma.newsarticle?.count !== "function"
+      ) {
+        console.warn("[bootstrap] Prisma client not ready; run `npx prisma generate`.");
+        return;
+      }
+
       const [categoryCount, articleCount] = await Promise.all([
         prisma.category.count(),
         prisma.newsarticle.count({ where: { status: ArticleStatus.PUBLISHED } }),
