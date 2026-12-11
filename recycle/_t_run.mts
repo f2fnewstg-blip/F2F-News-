@@ -1,0 +1,11 @@
+import { PrismaClient } from "@prisma/client";
+const p = new PrismaClient();
+const redirects = await p.slugredirect.findMany({ where: { OR: [{ oldslug: { startsWith: "smoke" } }, { newslug: { startsWith: "smoke" } }] } });
+console.log("redirects", redirects.map((r) => `${r.oldslug}->${r.newslug}`));
+const tags = await p.tag.findMany({ where: { slug: { in: ["smoke", "test"] } } });
+console.log("tags", tags.map((t) => t.slug));
+const media = await p.media.count();
+console.log("media", media);
+await p.slugredirect.deleteMany({ where: { OR: [{ oldslug: { startsWith: "smoke" } }, { newslug: { startsWith: "smoke" } }] } });
+await p.tag.deleteMany({ where: { slug: { in: ["smoke", "test"] }, articles: { none: {} } } });
+await p.$disconnect();

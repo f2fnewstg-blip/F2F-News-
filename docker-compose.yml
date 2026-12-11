@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: f2fnews-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: f2fnews
+      POSTGRES_PASSWORD: f2fnews
+      POSTGRES_DB: f2fnews
+    ports:
+      - "5432:5432"
+    volumes:
+      - f2fnews_pgdata:/var/lib/postgresql/data
+
+volumes:
+  f2fnews_pgdata:

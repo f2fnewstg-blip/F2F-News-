@@ -1,0 +1,276 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  MANAGER
+  EMPLOYEE
+  EDITOR
+  AUTHOR
+}
+
+enum ArticleStatus {
+  DRAFT
+  PUBLISHED
+  SCHEDULED
+  ARCHIVED
+}
+
+enum InquiryStatus {
+  PENDING
+  CONTACTED
+  RESOLVED
+  SPAM
+}
+
+model User {
+  id           String        @id @default(cuid())
+  name         String
+  email        String        @unique
+  passwordhash String
+  role         UserRole      @default(EDITOR)
+  image        String?
+  isactive     Boolean       @default(true)
+  createdat    DateTime      @default(now())
+  updatedat    DateTime      @updatedAt
+  articles     Newsarticle[]
+
+  @@map("User")
+}
+
+model Category {
+  id              String        @id @default(cuid())
+  name            String
+  nameen          String?
+  slug            String        @unique
+  description     String?
+  image           String?
+  seotitle        String?
+  metadescription String?
+  sortorder       Int           @default(0)
+  isactive        Boolean       @default(true)
+  createdat       DateTime      @default(now())
+  updatedat       DateTime      @updatedAt
+  articles        Newsarticle[]
+  videos          Video[]
+
+  @@index([isactive, sortorder])
+  @@map("Category")
+}
+
+model Tag {
+  id        String       @id @default(cuid())
+  name      String       @unique
+  slug      String       @unique
+  createdat DateTime     @default(now())
+  articles  Articletag[]
+
+  @@map("Tag")
+}
+
+model Newsarticle {
+  id              String        @id @default(cuid())
+  title           String
+  slug            String        @unique
+  excerpt         String?
+  content         String
+  featuredimage   String?
+  imagealt        String?
+  imagecaption    String?
+  categoryid      String
+  authorid        String
+  status          ArticleStatus @default(DRAFT)
+  isfeatured      Boolean       @default(false)
+  isbreaking      Boolean       @default(false)
+  istrending      Boolean       @default(false)
+  publishedat     DateTime?
+  scheduledat     DateTime?
+  seotitle        String?
+  metadescription String?
+  canonicalurl    String?
+  ogimage         String?
+  viewcount       Int           @default(0)
+  createdat       DateTime      @default(now())
+  updatedat       DateTime      @updatedAt
+  category        Category      @relation(fields: [categoryid], references: [id])
+  author          User          @relation(fields: [authorid], references: [id])
+  tags            Articletag[]
+
+  @@index([slug])
+  @@index([status, publishedat])
+  @@index([categoryid, status])
+  @@index([isfeatured, status])
+  @@index([isbreaking, status])
+  @@index([istrending, status])
+  @@index([publishedat])
+  @@map("Newsarticle")
+}
+
+model Articletag {
+  articleid String
+  tagid     String
+  article   Newsarticle @relation(fields: [articleid], references: [id], onDelete: Cascade)
+  tag       Tag         @relation(fields: [tagid], references: [id], onDelete: Cascade)
+
+  @@id([articleid, tagid])
+  @@map("Articletag")
+}
+
+model Video {
+  id              String    @id @default(cuid())
+  title           String
+  slug            String    @unique
+  description     String?
+  youtubeurl      String
+  youtubeid       String
+  thumbnail       String?
+  categoryid      String?
+  isfeatured      Boolean   @default(false)
+  ispublished     Boolean   @default(true)
+  publishedat     DateTime  @default(now())
+  seotitle        String?
+  metadescription String?
+  createdat       DateTime  @default(now())
+  updatedat       DateTime  @updatedAt
+  category        Category? @relation(fields: [categoryid], references: [id])
+
+  @@index([ispublished, publishedat])
+  @@index([isfeatured, ispublished])
+  @@map("Video")
+}
+
+model Media {
+  id           String   @id @default(cuid())
+  filename     String
+  url          String
+  publicid     String?
+  filetype     String
+  filesize     Int?
+  width        Int?
+  height       Int?
+  alttext      String?
+  folder       String?  @default("general")
+  uploadedby   String?
+  createdat    DateTime @default(now())
+  updatedat    DateTime @updatedAt
+
+  @@index([folder])
+  @@index([createdat])
+  @@map("Media")
+}
+
+model Contactinquiry {
+  id         String        @id @default(cuid())
+  name       String
+  email      String
+  phone      String?
+  subject    String
+  message    String
+  status     InquiryStatus @default(PENDING)
+  ipaddress  String?
+  createdat  DateTime      @default(now())
+  updatedat  DateTime      @updatedAt
+
+  @@index([status, createdat])
+  @@map("Contactinquiry")
+}
+
+model Advertisinginquiry {
+  id             String        @id @default(cuid())
+  companyname    String
+  contactperson  String
+  email          String
+  phone          String?
+  advertisingtype String
+  budgetrange    String?
+  message        String
+  status         InquiryStatus @default(PENDING)
+  ipaddress      String?
+  createdat      DateTime      @default(now())
+  updatedat      DateTime      @updatedAt
+
+  @@index([status, createdat])
+  @@map("Advertisinginquiry")
+}
+
+model Websitesettings {
+  id                     String   @id @default("default")
+  websitename            String   @default("F2F News Channel")
+  tagline                String?  @default("FACTS 2 FACE")
+  logo                   String?  @default("/images/f2f-logo.png")
+  favicon                String?  @default("/images/f2f-logo.png")
+  contactemail           String?
+  contactphone           String?
+  contactphonealt        String?
+  contactphonealtlabel   String?
+  contactaddress         String?
+  facebookurl            String?
+  instagramurl           String?
+  twitterurl             String?
+  youtubeurl             String?
+  youtubchannelurl       String?
+  footertext             String?
+  aboutcontent           String?
+  missioncontent         String?
+  visioncontent          String?
+  valuescontent          String?
+  commitmentcontent      String?
+  privatypolicy          String?
+  termsandconditions     String?
+  disclaimer             String?
+  seodefaulttitle        String?  @default("F2F News Channel | Telugu News")
+  seodefaultdescription  String?  @default("F2F News Channel - Latest Telugu news from Telangana, Andhra Pradesh and beyond.")
+  googleanalyticsid      String?
+  googlesearchconsole    String?
+  mapsembedurl           String?
+  newsletterenabled      Boolean  @default(false)
+  livetvenabled          Boolean  @default(false)
+  livetvyoutubeurl       String?
+  livetvtitle            String?  @default("Live TV")
+  updatedat              DateTime @updatedAt
+
+  @@map("Websitesettings")
+}
+
+model Adbanner {
+  id         String    @id @default(cuid())
+  name       String
+  imageurl   String
+  linkurl    String?
+  position   String
+  isactive   Boolean   @default(true)
+  sortorder  Int       @default(0)
+  startdate  DateTime?
+  enddate    DateTime?
+  createdat  DateTime  @default(now())
+  updatedat  DateTime  @updatedAt
+
+  @@index([position, isactive, sortorder])
+  @@map("Adbanner")
+}
+
+model Newslettersubscriber {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  isactive     Boolean  @default(true)
+  createdat    DateTime @default(now())
+  updatedat    DateTime @updatedAt
+
+  @@map("Newslettersubscriber")
+}
+
+model Slugredirect {
+  id         String   @id @default(cuid())
+  oldslug    String   @unique
+  newslug    String
+  createdat  DateTime @default(now())
+
+  @@index([oldslug])
+  @@map("Slugredirect")
+}

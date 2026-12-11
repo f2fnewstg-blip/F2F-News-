@@ -1,0 +1,330 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* ------------------------------------------------------------------
+   F2F News Channel - brand theme (light only, no auto dark flip)
+   ------------------------------------------------------------------ */
+:root {
+  color-scheme: light;
+
+  --navy: #071b55;
+  --deep: #06143d;
+  --brand: #ed101b;
+  --bright: #0755d9;
+  --light: #eef2fa;
+  --body: #1a2033;
+  --ink-soft: #3d4660;
+  --surface: #ffffff;
+  --surface-soft: #f7f9fd;
+  --glow-brand: color-mix(in srgb, var(--brand) 18%, transparent);
+  --glow-bright: color-mix(in srgb, var(--bright) 16%, transparent);
+
+  --background: #f4f6fb;
+  --foreground: var(--body);
+  --card: var(--surface);
+  --card-foreground: var(--body);
+  --primary: var(--navy);
+  --primary-foreground: #ffffff;
+  --secondary: var(--light);
+  --secondary-foreground: var(--navy);
+  --muted: var(--light);
+  --muted-foreground: #5a6380;
+  --accent: #e4ebf9;
+  --accent-foreground: var(--navy);
+  --destructive: var(--brand);
+  --destructive-foreground: #ffffff;
+  --border: #d4dceb;
+  --input: #c5cfe3;
+  --ring: var(--bright);
+  --radius: 0.65rem;
+}
+
+@theme inline {
+  --color-navy: var(--navy);
+  --color-deep: var(--deep);
+  --color-brand: var(--brand);
+  --color-bright: var(--bright);
+  --color-light: var(--light);
+  --color-body: var(--body);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+
+  --font-sans: var(--font-telugu), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-serif-latin), var(--font-telugu), ui-serif, serif;
+}
+
+@theme {}
+
+@theme {
+  --animate-ticker: ticker var(--ticker-duration, 40s) linear infinite;
+  --animate-rise: rise 0.7s ease-out both;
+  --animate-fade-in: fade-in 0.55s ease-out both;
+
+  @keyframes ticker {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    line-height: 1.7; /* Telugu glyphs need extra leading */
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply text-navy font-bold;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-bright;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--bright) 25%, white);
+  }
+}
+
+@layer utilities {
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
+  .line-clamp-2-safe {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .line-clamp-3-safe {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .home-atmosphere {
+    background:
+      radial-gradient(ellipse 65% 50% at 6% -8%, var(--glow-brand), transparent 58%),
+      radial-gradient(ellipse 50% 40% at 94% 4%, var(--glow-bright), transparent 52%),
+      linear-gradient(180deg, #ffffff 0%, #f5f7fc 55%, #eef2fa 100%);
+  }
+
+  .home-panel {
+    background: #ffffff;
+    box-shadow:
+      0 1px 0 rgba(7, 27, 85, 0.04),
+      0 18px 40px -28px rgba(7, 27, 85, 0.28);
+  }
+
+  .stagger-1 {
+    animation-delay: 0.06s;
+  }
+  .stagger-2 {
+    animation-delay: 0.12s;
+  }
+  .stagger-3 {
+    animation-delay: 0.18s;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Article / CMS rich-text content
+   ------------------------------------------------------------------ */
+.article-body {
+  font-size: 1.0625rem;
+  line-height: 1.95;
+  color: var(--body);
+  overflow-wrap: anywhere;
+}
+.article-body > * + * {
+  margin-top: 1.1em;
+}
+.article-body h1,
+.article-body h2,
+.article-body h3,
+.article-body h4 {
+  margin-top: 1.6em;
+  line-height: 1.4;
+}
+.article-body h1 {
+  font-size: 1.75rem;
+}
+.article-body h2 {
+  font-size: 1.5rem;
+}
+.article-body h3 {
+  font-size: 1.25rem;
+}
+.article-body h4 {
+  font-size: 1.125rem;
+}
+.article-body a {
+  color: var(--bright);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.article-body a:hover {
+  color: var(--brand);
+}
+.article-body ul,
+.article-body ol {
+  padding-left: 1.5rem;
+}
+.article-body ul {
+  list-style: disc;
+}
+.article-body ol {
+  list-style: decimal;
+}
+.article-body li + li {
+  margin-top: 0.4em;
+}
+.article-body blockquote {
+  border-left: 4px solid var(--brand);
+  background: var(--light);
+  padding: 0.75rem 1.1rem;
+  color: var(--navy);
+  font-weight: 500;
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+.article-body img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+}
+.article-body figure {
+  margin-inline: 0;
+}
+.article-body figcaption {
+  margin-top: 0.4rem;
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+.article-body iframe {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--deep);
+}
+.article-body table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+.article-body th,
+.article-body td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+.article-body th {
+  background: var(--light);
+  color: var(--navy);
+}
+.article-body hr {
+  border-color: var(--border);
+}
+
+/* Legal / CMS policy pages */
+.legal-body h2 {
+  margin-top: 2rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid var(--border);
+  font-size: 1.25rem;
+  color: var(--navy);
+  scroll-margin-top: 7rem;
+}
+.legal-body h2:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.legal-body ul {
+  margin-top: 0.75em;
+}
+.legal-body li {
+  padding-left: 0.15rem;
+}
+.legal-body strong {
+  color: var(--navy);
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-ticker,
+  .animate-rise,
+  .animate-fade-in {
+    animation: none;
+  }
+}

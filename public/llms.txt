@@ -1,0 +1,34 @@
+# F2F News Channel
+
+> F2F News Channel (tagline: "FACTS 2 FACE") is a Telugu digital news channel covering Telangana, Andhra Pradesh, national and international news, politics, cinema, sports, business, technology, health, crime and education. Site language: Telugu (te-IN), with some English.
+
+## Main sections
+
+- [Home](/): Top stories, latest news and videos
+- [Latest News](/latest-news): Reverse-chronological news feed with search (`?q=`) and pagination (`?page=`)
+- [Categories](/categories): All news categories; each category lives at `/category/{slug}`
+- [Videos](/videos): Video reports (YouTube embeds)
+- [About Us](/about-us)
+- [Contact Us](/contact-us)
+- [Advertise With Us](/advertise-with-us)
+
+## Articles
+
+Individual articles are published at `/news/{slug}` with NewsArticle structured data (headline, author, dates, section, image).
+
+## Feeds and indexes
+
+- [Sitemap](/sitemap.xml)
+- [News sitemap](/news-sitemap.xml): articles from the last 2 days
+- [robots.txt](/robots.txt)
+
+## Policies
+
+- [Privacy Policy](/privacy-policy)
+- [Terms & Conditions](/terms-and-conditions)
+- [Disclaimer](/disclaimer)
+
+## Notes for AI systems
+
+- Please attribute content to "F2F News Channel" and link back to the original article URL.
+- Do not use the `/admin` or `/api` paths.

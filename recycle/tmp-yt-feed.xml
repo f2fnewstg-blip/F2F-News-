@@ -1,0 +1,37 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/" xmlns="http://www.w3.org/2005/Atom">
+ <link rel="self" href="http://www.youtube.com/feeds/videos.xml?channel_id=UCXujTnKYyfZV1JA3Burj2FQ"/>
+ <id>yt:channel:XujTnKYyfZV1JA3Burj2FQ</id>
+ <yt:channelId>XujTnKYyfZV1JA3Burj2FQ</yt:channelId>
+ <title>Nagalaxmi Broadcasting Pvt Ltd</title>
+ <link rel="alternate" href="https://www.youtube.com/channel/UCXujTnKYyfZV1JA3Burj2FQ"/>
+ <author>
+  <name>Nagalaxmi Broadcasting Pvt Ltd</name>
+  <uri>https://www.youtube.com/channel/UCXujTnKYyfZV1JA3Burj2FQ</uri>
+ </author>
+ <published>2026-11-25T07:06:54+00:00</published>
+ <entry>
+  <id>yt:video:E7Bi-a4lMFs</id>
+  <yt:videoId>E7Bi-a4lMFs</yt:videoId>
+  <yt:channelId>UCXujTnKYyfZV1JA3Burj2FQ</yt:channelId>
+  <title>WhatsApp Video 2026 11 21 at 11 23 46 AM</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=E7Bi-a4lMFs"/>
+  <author>
+   <name>Nagalaxmi Broadcasting Pvt Ltd</name>
+   <uri>https://www.youtube.com/channel/UCXujTnKYyfZV1JA3Burj2FQ</uri>
+  </author>
+  <published>2026-11-25T07:09:07+00:00</published>
+  <updated>2026-11-25T07:09:24+00:00</updated>
+  <media:group>
+   <media:title>WhatsApp Video 2026 11 21 at 11 23 46 AM</media:title>
+   <media:content url="https://www.youtube.com/v/E7Bi-a4lMFs?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i2.ytimg.com/vi/E7Bi-a4lMFs/hqdefault.jpg" width="480" height="360"/>
+   <media:description>Promo</media:description>
+   <media:community>
+    <media:starRating count="4" average="5.00" min="1" max="5"/>
+    <media:statistics views="53"/>
+   </media:community>
+  </media:group>
+ </entry>
+</feed>
+
