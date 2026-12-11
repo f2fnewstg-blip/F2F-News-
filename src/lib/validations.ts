@@ -108,7 +108,15 @@ export const settingsSchema = z.object({
   mapsembedurl: z.string().optional().or(z.literal("")),
   newsletterenabled: z.boolean().optional(),
   livetvenabled: z.boolean().optional(),
-  livetvyoutubeurl: z.string().optional().or(z.literal("")),
+  livetvyoutubeurl: z
+    .string()
+    .max(500)
+    .optional()
+    .or(z.literal(""))
+    .refine(
+      (v) => !v || v.startsWith("http") || /^[\w-]{11}$/.test(v) || /^UC[\w-]{22}$/.test(v),
+      "Enter a YouTube URL, video id, or channel id",
+    ),
   livetvtitle: z.string().max(120).optional().or(z.literal("")),
 });
 

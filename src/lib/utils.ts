@@ -58,11 +58,43 @@ export function extractYoutubeId(url: string): string | null {
     }
     if (u.searchParams.get("v")) return u.searchParams.get("v");
     const embed = u.pathname.match(/\/embed\/([^/]+)/);
-    if (embed) return embed[1];
+    if (embed && embed[1] !== "live_stream") return embed[1];
     const live = u.pathname.match(/\/live\/([^/?]+)/);
     if (live) return live[1];
     const shorts = u.pathname.match(/\/shorts\/([^/]+)/);
     if (shorts) return shorts[1];
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+const YT_CHANNEL_ID = /^UC[\w-]{22}$/;
+
+export type YoutubeEmbedTarget =
+  | { kind: "video"; id: string }
+  | { kind: "channel"; id: string };
+
+/**
+ * Resolve a Live TV / YouTube URL to either a video id or a channel id.
+ * Channel targets use YouTube’s `embed/live_stream?channel=` player.
+ */
+export function resolveYoutubeEmbed(url: string): YoutubeEmbedTarget | null {
+  const raw = url.trim();
+  if (!raw) return null;
+  if (YT_CHANNEL_ID.test(raw)) return { kind: "channel", id: raw };
+  if (/^[\w-]{11}$/.test(raw)) return { kind: "video", id: raw };
+
+  try {
+    const u = new URL(raw);
+    const channelParam = u.searchParams.get("channel");
+    if (channelParam && YT_CHANNEL_ID.test(channelParam)) {
+      return { kind: "channel", id: channelParam };
+    }
+    const channelPath = u.pathname.match(/\/channel\/(UC[\w-]{22})/);
+    if (channelPath) return { kind: "channel", id: channelPath[1] };
+    const videoId = extractYoutubeId(raw);
+    if (videoId) return { kind: "video", id: videoId };
     return null;
   } catch {
     return null;

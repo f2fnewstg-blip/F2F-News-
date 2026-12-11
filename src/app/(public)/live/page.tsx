@@ -3,7 +3,7 @@ import { ExternalLink, Radio } from "lucide-react";
 import { BRAND } from "@/lib/constants";
 import { cachedSettings } from "@/lib/data";
 import { buildMetadata } from "@/lib/seo";
-import { extractYoutubeId, cn } from "@/lib/utils";
+import { resolveYoutubeEmbed, cn } from "@/lib/utils";
 import { Breadcrumb } from "@/components/news/breadcrumb";
 import { EmptyState } from "@/components/news/empty-state";
 import { LivePlayer } from "@/components/videos/live-player";
@@ -25,8 +25,8 @@ export default async function LivePage() {
   const name = settings?.websitename || BRAND.name;
   const title = settings?.livetvtitle?.trim() || "Live TV";
   const enabled = Boolean(settings?.livetvenabled);
-  const videoId = settings?.livetvyoutubeurl
-    ? extractYoutubeId(settings.livetvyoutubeurl)
+  const embed = settings?.livetvyoutubeurl
+    ? resolveYoutubeEmbed(settings.livetvyoutubeurl)
     : null;
   const channelUrl =
     settings?.youtubchannelurl?.trim() || settings?.youtubeurl?.trim() || null;
@@ -61,9 +61,14 @@ export default async function LivePage() {
       </section>
 
       <div className="container-page py-10 sm:py-14">
-        {enabled && videoId ? (
+        {enabled && embed ? (
           <div className="mx-auto max-w-5xl space-y-6">
-            <LivePlayer videoId={videoId} title={title} autoplay={false} />
+            <LivePlayer
+              videoId={embed.kind === "video" ? embed.id : null}
+              channelId={embed.kind === "channel" ? embed.id : null}
+              title={title}
+              autoplay={false}
+            />
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm text-muted-foreground">
                 If the stream is offline, YouTube will show the latest available broadcast.

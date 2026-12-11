@@ -10,7 +10,7 @@ import {
   cachedVideos,
 } from "@/lib/data";
 import { buildMetadata } from "@/lib/seo";
-import { extractYoutubeId } from "@/lib/utils";
+import { resolveYoutubeEmbed } from "@/lib/utils";
 import { AdSlot } from "@/components/ads/ad-slot";
 import { Button } from "@/components/ui/button";
 import { NewsletterForm } from "@/components/forms/newsletter-form";
@@ -61,20 +61,18 @@ export default async function HomePage() {
 
   const siteName = settings?.websitename ?? "F2F News Channel";
   const liveTitle = settings?.livetvtitle?.trim() || "Live TV";
-  const liveId =
+  const liveEmbed =
     settings?.livetvenabled && settings.livetvyoutubeurl
-      ? extractYoutubeId(settings.livetvyoutubeurl)
+      ? resolveYoutubeEmbed(settings.livetvyoutubeurl)
       : null;
 
-  // Homepage slider: repeat the channel promo clip so the carousel fills the strip.
-  const HOME_VIDEO_SLIDES = 7;
-  const leadVideo = videos.items[0] ?? videos.featured;
-  const homeVideos = leadVideo
-    ? Array.from({ length: HOME_VIDEO_SLIDES }, (_, i) => ({
-        ...leadVideo,
-        id: `${leadVideo.id}-slide-${i + 1}`,
-      }))
-    : [];
+  // Prefer unique catalog videos; fall back to featured if the list is empty.
+  const homeVideos =
+    videos.items.length > 0
+      ? videos.items
+      : videos.featured
+        ? [videos.featured]
+        : [];
 
   return (
     <>
@@ -223,7 +221,7 @@ export default async function HomePage() {
         <AdSlot position="home_mid" />
       </div>
 
-      {liveId && (
+      {liveEmbed && (
         <section className="container-page mt-12 sm:mt-16" aria-label="Live TV">
           <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
             <div>
@@ -243,7 +241,11 @@ export default async function HomePage() {
               <ArrowRight className="size-3.5" aria-hidden="true" />
             </Link>
           </div>
-          <LivePlayer videoId={liveId} title={liveTitle} />
+          <LivePlayer
+            videoId={liveEmbed.kind === "video" ? liveEmbed.id : null}
+            channelId={liveEmbed.kind === "channel" ? liveEmbed.id : null}
+            title={liveTitle}
+          />
         </section>
       )}
 

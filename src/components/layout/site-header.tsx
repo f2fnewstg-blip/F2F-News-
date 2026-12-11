@@ -38,7 +38,7 @@ export function SiteHeader({ settings, categories }: SiteHeaderProps) {
         </nav>
 
         <div className="flex items-center gap-2">
-          <SearchForm id="header-search" className="hidden w-52 md:block xl:w-64" />
+          <SearchForm id="header-search" className="hidden w-40 sm:block md:w-52 xl:w-64" />
           <MobileNav
             links={links}
             categories={categoryItems}

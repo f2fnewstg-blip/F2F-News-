@@ -178,16 +178,19 @@ export function SettingsForm({ initial }: { initial: SettingsValues }) {
           </div>
           <div>
             <label htmlFor="livetvyoutubeurl" className={labelCls}>
-              YouTube live / video URL
+              YouTube live / video / channel URL
             </label>
             <input
               id="livetvyoutubeurl"
               type="url"
               value={str("livetvyoutubeurl")}
               onChange={(e) => set("livetvyoutubeurl", e.target.value)}
-              placeholder="https://www.youtube.com/live/… or watch?v=…"
+              placeholder="https://www.youtube.com/channel/UC… or /live/… or watch?v=…"
               className={inputCls}
             />
+            <p className="mt-1 text-xs text-[#64748b]">
+              Paste a live video URL, or the channel URL to use YouTube’s live stream player.
+            </p>
           </div>
         </div>
       </section>

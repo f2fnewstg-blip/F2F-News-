@@ -2,13 +2,36 @@ import { ArticleStatus, UserRole } from "@prisma/client";
 import { hash } from "bcryptjs";
 import { BRANCH_ADDRESS, BRANCH_MAPS_EMBED, DEFAULT_CATEGORIES } from "@/lib/constants";
 import { prisma } from "@/lib/db";
+import {
+  DEFAULT_SITE_SETTINGS,
+  STARTER_ARTICLES,
+  STARTER_PROMO_VIDEO,
+} from "@/lib/starter-content";
+import { createSlug } from "@/lib/utils";
 
 /**
- * First-deploy bootstrap: only runs when the DB has zero categories.
+ * First-deploy bootstrap: only runs when the DB has zero categories / no published news.
  * Upserts starter content — never deletes or resets existing production rows.
  */
 let bootstrapped = false;
 let inflight: Promise<void> | null = null;
+
+async function ensureTags(names: string[]) {
+  const links = [];
+  for (const raw of names.slice(0, 15)) {
+    const name = raw.trim().slice(0, 60);
+    const slug = createSlug(name);
+    if (!name || !slug) continue;
+    const tag = await prisma.tag.upsert({
+      where: { slug },
+      update: {},
+      create: { name, slug },
+      select: { id: true },
+    });
+    links.push({ tag: { connect: { id: tag.id } } });
+  }
+  return links;
+}
 
 export async function ensureBootstrapContent() {
   if (bootstrapped) return;
@@ -68,44 +91,18 @@ export async function ensureBootstrapContent() {
         await prisma.websitesettings.upsert({
           where: { id: "default" },
           update: {
-            websitename: "F2F News Channel",
-            tagline: "FACTS 2 FACE",
-            logo: "/images/f2f-logo.png",
-            contactemail: "f2fnewes9885@gmail.com",
-            contactphone: "+91 90305 40026",
-            contactphonealt: "+91 97054 40026",
-            contactphonealtlabel: "Gaddala Thirupathi Rao",
+            ...DEFAULT_SITE_SETTINGS,
             contactaddress: BRANCH_ADDRESS,
             mapsembedurl: BRANCH_MAPS_EMBED,
-            youtubeurl: "https://www.youtube.com/channel/UCXujTnKYyfZV1JA3Burj2FQ",
-            youtubchannelurl: "https://www.youtube.com/channel/UCXujTnKYyfZV1JA3Burj2FQ",
-            footertext:
-              "F2F News Channel brings factual Telugu news coverage for readers across Telangana, Andhra Pradesh and beyond.",
-            seodefaulttitle: "F2F News Channel | Telugu News",
-            seodefaultdescription:
-              "F2F News Channel - Latest Telugu news from Telangana, Andhra Pradesh, national and international desk.",
-            newsletterenabled: true,
           },
           create: {
             id: "default",
-            websitename: "F2F News Channel",
-            tagline: "FACTS 2 FACE",
-            logo: "/images/f2f-logo.png",
-            favicon: "/favicon.ico",
-            contactemail: "f2fnewes9885@gmail.com",
-            contactphone: "+91 90305 40026",
-            contactphonealt: "+91 97054 40026",
-            contactphonealtlabel: "Gaddala Thirupathi Rao",
+            ...DEFAULT_SITE_SETTINGS,
             contactaddress: BRANCH_ADDRESS,
             mapsembedurl: BRANCH_MAPS_EMBED,
-            youtubeurl: "https://www.youtube.com/channel/UCXujTnKYyfZV1JA3Burj2FQ",
-            youtubchannelurl: "https://www.youtube.com/channel/UCXujTnKYyfZV1JA3Burj2FQ",
-            footertext:
-              "F2F News Channel brings factual Telugu news coverage for readers across Telangana, Andhra Pradesh and beyond.",
-            seodefaulttitle: "F2F News Channel | Telugu News",
-            seodefaultdescription:
-              "F2F News Channel - Latest Telugu news from Telangana, Andhra Pradesh, national and international desk.",
-            newsletterenabled: true,
+            privatypolicy: "",
+            termsandconditions: "",
+            disclaimer: "",
           },
         });
       }
@@ -116,60 +113,15 @@ export async function ensureBootstrapContent() {
         return;
       }
 
-      const telangana = categories.find((c) => c.slug === "telangana") ?? categories[0];
-      const politics = categories.find((c) => c.slug === "politics") ?? categories[0];
-      const cinema = categories.find((c) => c.slug === "cinema") ?? categories[0];
+      const bySlug = Object.fromEntries(categories.map((c) => [c.slug, c]));
 
       if (articleCount === 0) {
-        const sampleArticles = [
-          {
-            title: "తెలంగాణలో ముఖ్యమైన అభివృద్ధి పథకాలపై సమీక్ష",
-            slug: "telangana-development-schemes-review",
-            excerpt:
-              "తెలంగాణలో కీలక అభివృద్ధి పథకాల అమలుపై అధికారులు సమీక్ష నిర్వహించారు. వివరాలు త్వరలో నవీకరించబడతాయి.",
-            content:
-              "<p>తెలంగాణ రాష్ట్రంలో కీలక అభివృద్ధి పథకాల అమలు పరిస్థితిపై అధికారులు సమీక్ష నిర్వహించారు.</p><p>ఈ వార్తా నమూనా F2F News Channel CMS ను పరీక్షించడానికి సీడ్ డేటాగా జోడించబడింది. అడ్మిన్ ప్యానెల్ నుంచి సవరించండి లేదా తొలగించండి.</p>",
-            categoryid: telangana.id,
-            isfeatured: true,
-            isbreaking: true,
-            istrending: true,
-          },
-          {
-            title: "రాజకీయ పరిణామాలు: కీలక సమావేశాలు కొనసాగుతున్నాయి",
-            slug: "political-developments-key-meetings",
-            excerpt:
-              "రాజకీయ పార్టీల్లో కీలక చర్చలు కొనసాగుతున్నాయి. అధికారిక వివరాలు వచ్చిన వెంటనే నవీకరణ ఇవ్వబడుతుంది.",
-            content:
-              "<p>రాజకీయ వర్గాల్లో కీలక సమావేశాలు కొనసాగుతున్నాయి.</p><p>ఇది డెమో ఆర్టికల్. ప్రచురణకు ముందు వాస్తవ విషయాలతో నవీకరించండి.</p>",
-            categoryid: politics.id,
-            isfeatured: true,
-            isbreaking: false,
-            istrending: true,
-          },
-          {
-            title: "సినిమా అప్డేట్: కొత్త ప్రాజెక్టులపై ఉత్సాహం",
-            slug: "cinema-update-new-projects",
-            excerpt:
-              "తెలుగు సినిమా రంగంలో కొత్త ప్రాజెక్టులపై చర్చలు జరుగుతున్నాయి. అధికారిక ప్రకటనలు రాగానే అప్డేట్ చేస్తాం.",
-            content:
-              "<p>తెలుగు సినిమా ఇండస్ట్రీలో కొత్త ప్రాజెక్టులపై ఉత్సాహం కనిపిస్తోంది.</p><p>ఇది నమూనా కంటెంట్ మాత్రమే.</p>",
-            categoryid: cinema.id,
-            isfeatured: false,
-            isbreaking: false,
-            istrending: false,
-          },
-        ] as const;
-
-        for (const article of sampleArticles) {
-          const categoryImage =
-            categories.find((c) => c.id === article.categoryid)?.image ||
-            `/images/categories/${
-              article.categoryid === cinema.id
-                ? "cinema"
-                : article.categoryid === politics.id
-                  ? "politics"
-                  : "telangana"
-            }.jpg`;
+        const now = Date.now();
+        for (let i = 0; i < STARTER_ARTICLES.length; i++) {
+          const article = STARTER_ARTICLES[i];
+          const category = bySlug[article.categorySlug] ?? categories[0];
+          const featuredimage = category.image || `/images/categories/${article.categorySlug}.jpg`;
+          const tagLinks = await ensureTags(article.tags);
 
           await prisma.newsarticle.upsert({
             where: { slug: article.slug },
@@ -179,17 +131,18 @@ export async function ensureBootstrapContent() {
               slug: article.slug,
               excerpt: article.excerpt,
               content: article.content,
-              categoryid: article.categoryid,
+              categoryid: category.id,
               authorid: admin.id,
-              featuredimage: categoryImage,
+              featuredimage,
+              imagealt: article.title,
               status: ArticleStatus.PUBLISHED,
-              publishedat: new Date(),
+              publishedat: new Date(now - i * 3_600_000),
               isfeatured: article.isfeatured,
               isbreaking: article.isbreaking,
               istrending: article.istrending,
-              seotitle: `${article.title} | F2F News`,
-              metadescription: article.excerpt,
-              imagealt: article.title,
+              seotitle: `${article.title} | F2F News Channel`,
+              metadescription: article.excerpt.slice(0, 180),
+              tags: { create: tagLinks },
             },
           });
         }
@@ -197,31 +150,29 @@ export async function ensureBootstrapContent() {
 
       const videoCount = await prisma.video.count();
       if (videoCount === 0) {
-        const youtubeid = "E7Bi-a4lMFs";
-        const slug = "f2f-news-promo-special";
+        const youtubeid = STARTER_PROMO_VIDEO.youtubeid;
         await prisma.video.upsert({
-          where: { slug },
+          where: { slug: STARTER_PROMO_VIDEO.slug },
           update: {},
           create: {
-            title: "F2F News Channel - Promo Special",
-            slug,
-            description: "Watch the latest promo special from F2F News Channel.",
+            title: STARTER_PROMO_VIDEO.title,
+            slug: STARTER_PROMO_VIDEO.slug,
+            description: STARTER_PROMO_VIDEO.description,
             youtubeurl: `https://www.youtube.com/watch?v=${youtubeid}`,
             youtubeid,
             thumbnail: `https://i.ytimg.com/vi/${youtubeid}/hqdefault.jpg`,
-            categoryid: telangana.id,
+            categoryid: bySlug[STARTER_PROMO_VIDEO.categorySlug]?.id ?? categories[0].id,
             isfeatured: true,
             ispublished: true,
-            publishedat: new Date("2026-11-25T07:09:07+00:00"),
+            publishedat: STARTER_PROMO_VIDEO.publishedat,
           },
         });
       }
 
-      console.info("[bootstrap] Empty database primed with categories and sample news.");
+      console.info("[bootstrap] Empty database primed with categories and starter news.");
       bootstrapped = true;
     } catch (error) {
       console.error("[bootstrap] Failed to prime empty database", error);
-      // Allow a later request to retry on cold start.
       bootstrapped = false;
     } finally {
       inflight = null;
