@@ -1,4 +1,5 @@
-import { Phone } from "lucide-react";
+import Link from "next/link";
+import { Megaphone, Phone } from "lucide-react";
 import { phoneDigits, whatsappUrl } from "@/lib/utils";
 import { WhatsappIcon } from "@/components/ui/social-icons";
 
@@ -10,19 +11,28 @@ type FloatingContactProps = {
 };
 
 /**
- * Fixed Call + WhatsApp buttons for the two channel numbers.
- * Call → channel phone, WhatsApp → alternate / MD number.
+ * Fixed Book Now + Call + WhatsApp actions.
+ * Book Now → advertise enquiry; Call → channel phone; WhatsApp → alternate / MD number.
  */
 export function FloatingContact({ callPhone, whatsappPhone }: FloatingContactProps) {
   const call = callPhone?.trim();
   const wa = whatsappPhone?.trim();
-  if (!call && !wa) return null;
 
   return (
     <div
-      className="fixed bottom-5 right-4 z-50 flex flex-col gap-3 sm:bottom-6 sm:right-6"
-      aria-label="Quick contact"
+      className="fixed bottom-5 right-4 z-50 flex flex-col items-end gap-3 sm:bottom-6 sm:right-6"
+      aria-label="Quick actions"
     >
+      <Link
+        href="/advertise-with-us"
+        aria-label="Book Now — advertise with F2F News Channel"
+        title="Book Now"
+        className="inline-flex h-12 items-center gap-2 rounded-full bg-navy px-4 text-sm font-bold uppercase tracking-wide text-white shadow-[0_10px_24px_-8px_rgba(7,27,85,0.75)] transition hover:scale-105 hover:bg-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy sm:h-14 sm:px-5 sm:text-base"
+      >
+        <Megaphone className="size-5 shrink-0 sm:size-6" aria-hidden="true" />
+        Book Now
+      </Link>
+
       {wa && (
         <a
           href={whatsappUrl(wa, "Hello, I contacted you from F2F News Channel website.")}
